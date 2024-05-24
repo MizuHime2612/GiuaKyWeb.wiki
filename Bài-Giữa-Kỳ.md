@@ -53,5 +53,7 @@ Mở file app/Config/Routes.php và thêm route cho controller vừa tạo
 Mở terminal chạy lệnh: php spark serve
 
 
+![image](https://github.com/MizuHime2612/GiuaKyWeb/assets/124748182/c1efebb5-0198-40f5-b8e3-729e198e9483)
+
 
 
