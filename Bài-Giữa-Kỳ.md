@@ -55,5 +55,165 @@ Mở terminal chạy lệnh: php spark serve
 
 ![image](https://github.com/MizuHime2612/GiuaKyWeb/assets/124748182/c1efebb5-0198-40f5-b8e3-729e198e9483)
 
+Dưới đây là hướng dẫn chi tiết về thiết kế cấu trúc và chức năng cho một website động sử dụng CodeIgniter 4 framework, cũng như phân tích và đề xuất cấu trúc, chức năng cho một website du lịch.
 
+# Thiết kế cấu trúc và chức năng cho website động dựa trên nền tảng CodeIgniter 4
 
+## 1. Cài đặt CodeIgniter 4
+Trước tiên cần cài đặt CodeIgniter 4.
+## 2. Cấu trúc thư mục dự án CodeIgniter 4
+CodeIgniter 4 có cấu trúc rõ ràng và dễ quản lý:
+
+* app/: Chứa các thành phần chính của ứng dụng như Controllers, Models, Views, Config, Filters.
+* public/: Thư mục gốc phục vụ web, chứa index.php.
+* writable/: Chứa các file log, cache, và các file tạm.
+* tests/: Chứa các file kiểm thử.
+* vendor/: Chứa các gói thư viện cài đặt qua Composer.
+
+### Các thư mục con quan trọng trong app/
+* Controllers/: Chứa các controller xử lý logic ứng dụng.
+* Models/: Chứa các model tương tác với cơ sở dữ liệu.
+* Views/: Chứa các file giao diện.
+* Config/: Chứa các file cấu hình.
+* Database/: Chứa các file migration và seeders.
+
+## 3. Chức năng chính cho website động
+
+##### Authentication
+Sử dụng thư viện `Myth\Auth` để thêm chức năng đăng ký, đăng nhập, và quên mật khẩu.
+
+Cài đặt Myth\Auth:
+
+```bash
+composer require myth/auth
+php spark auth:install
+php spark migrate
+```
+
+Cấu hình trong **app/Config/Filters.php** để kích hoạt middleware cho xác thực:
+
+```php
+public $globals = [
+    'before' => [
+        'honeypot',
+        'csrf',
+        'login' => ['except' => ['login', 'register', 'forgot', 'reset']],
+    ],
+    // ...
+];
+```
+
+##### CRUD Operations
+Tạo controller, model, và view cho một đối tượng, ví dụ: "Bài viết".
+
+Tạo model **PostModel**:
+
+```php
+namespace App\Models;
+
+use CodeIgniter\Model;
+
+class PostModel extends Model
+{
+    protected $table = 'posts';
+    protected $allowedFields = ['title', 'body'];
+}
+```
+
+Tạo controller **PostController**:
+
+```php
+namespace App\Controllers;
+
+use App\Models\PostModel;
+
+class PostController extends BaseController
+{
+    public function index()
+    {
+        $model = new PostModel();
+        $data['posts'] = $model->findAll();
+
+        return view('posts/index', $data);
+    }
+
+    public function create()
+    {
+        return view('posts/create');
+    }
+
+    public function store()
+    {
+        $model = new PostModel();
+        $model->save([
+            'title' => $this->request->getPost('title'),
+            'body' => $this->request->getPost('body'),
+        ]);
+
+        return redirect()->to('/posts');
+    }
+
+    // Other CRUD methods...
+}
+```
+
+Tạo view **posts/index.php** và **posts/create.php**:
+
+```html
+<!-- posts/index.php -->
+<h2>Posts</h2>
+<ul>
+    <?php foreach ($posts as $post): ?>
+        <li><?= $post['title'] ?></li>
+    <?php endforeach; ?>
+</ul>
+<a href="/posts/create">Create new post</a>
+
+<!-- posts/create.php -->
+<h2>Create Post</h2>
+<form action="/posts/store" method="post">
+    <label for="title">Title</label>
+    <input type="text" name="title" id="title">
+    <label for="body">Body</label>
+    <textarea name="body" id="body"></textarea>
+    <button type="submit">Create</button>
+</form>
+```
+
+## 4. Phân tích và đề xuất cấu trúc, chức năng cho website du lịch
+
+#### Chức năng chính
+
+- **Quản lý Tour du lịch**: Thêm, sửa, xóa tour du lịch.
+- **Đặt Tour**: Khách hàng có thể xem chi tiết tour và đặt tour.
+- **Tìm kiếm Tour**: Tìm kiếm tour theo địa điểm, giá cả, thời gian.
+- **Đánh giá và bình luận**: Khách hàng có thể đánh giá và bình luận về tour.
+- **Quản lý người dùng**: Quản lý thông tin người dùng, phân quyền.
+- **Blog**: Chia sẻ kinh nghiệm du lịch.
+- **Liên hệ**: Form liên hệ và hỗ trợ khách hàng.
+- **API**: Cung cấp API cho ứng dụng di động.
+
+##### Cấu trúc cơ sở dữ liệu (Database Schema)
+- **Users**: id, name, email, password, role.
+- **Tours**: id, title, description, price, location, start_date, end_date.
+- **Bookings**: id, user_id, tour_id, booking_date, status.
+- **Reviews**: id, user_id, tour_id, rating, comment, created_at.
+- **BlogPosts**: id, title, content, author_id, created_at, updated_at.
+- **Contacts**: id, name, email, message, created_at.
+
+#### Wireframe cơ bản
+
+1. **Trang chủ**: Hiển thị các tour nổi bật, blog mới nhất.
+2. **Trang danh sách tour**: Hiển thị danh sách tour, kèm bộ lọc.
+3. **Trang chi tiết tour**: Chi tiết về tour, form đặt tour.
+4. **Trang quản lý**: Dashboard cho quản trị viên, quản lý tour, người dùng, và đánh giá.
+5. **Trang blog**: Danh sách bài viết, chi tiết bài viết.
+6. **Trang liên hệ**: Form liên hệ, thông tin hỗ trợ.
+
+#### Kế hoạch triển khai
+
+1. **Lên kế hoạch chi tiết**: Bao gồm phân tích yêu cầu, lập kế hoạch công việc.
+2. **Thiết kế giao diện**: Sử dụng các công cụ như Figma, Sketch để thiết kế.
+3. **Phát triển backend**: Sử dụng CodeIgniter 4 để xây dựng API và logic xử lý.
+4. **Phát triển frontend**: Sử dụng HTML, CSS, JavaScript hoặc tích hợp với frontend framework như Vue.js.
+5. **Kiểm thử và triển khai**: Kiểm thử chức năng, sửa lỗi, và triển khai trên server.
